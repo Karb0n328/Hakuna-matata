@@ -127,7 +127,7 @@
    dragon.hidden=kind!=='dragon';
    label.hidden=egg.hidden&&dragon.hidden;
    if(!label.hidden){
-     const nextLabel=kind==='egg'?'Ejderha yumurtası · 1.000 saatte açılır':'Minik ejderha';
+     const nextLabel=kind==='egg'?'Ejderha yumurtası':'Minik ejderha';
      if(label.textContent!==nextLabel)label.textContent=nextLabel;
    }
    if(!egg.hidden&&egg.dataset.stage!==String(stage)){
