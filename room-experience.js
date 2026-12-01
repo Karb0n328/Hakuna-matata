@@ -1,6 +1,8 @@
 /* Shared room companion and opt-in local ambience. Progress comes from server study totals. */
 (()=>{'use strict';
  const plantHours=[12,48,95,150,215,290];
+ const eggCrackHours=[550,700,850,950];
+ const hatchHours=1000;
  const bloomDuration=24*60*60*1000;
  function reached(total,hours){
   const value=Number(total);
@@ -11,8 +13,9 @@
   const bloom=Date.parse(bloomStartedAt);
   if(!Number.isFinite(bloom))return {kind:'plant',stage:growth(total)};
   const secondsLeft=Math.min(bloomDuration/1000,Math.ceil((bloom+bloomDuration-now)/1000));
-  if(secondsLeft<=0)return {kind:'dragon',stage:reached(total,[1400,1900])};
-  return {kind:'bloom',stage:plantHours.length,secondsLeft};
+  if(secondsLeft>0)return {kind:'bloom',stage:plantHours.length,secondsLeft};
+  if(total<hatchHours*3600)return {kind:'egg',stage:reached(total,eggCrackHours)};
+  return {kind:'dragon',stage:reached(total,[1400,1900])};
  }
  function countdown(seconds){
   return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60]
@@ -52,12 +55,31 @@
    '<path d="M84 144q5 6 11 0" fill="none" stroke-linecap="round"/>'+
    '</g></svg></div>';
  }
+ function eggMarkup(){
+  const cracks=[
+   'M89 85l-7 17 10 8-7 15',
+   'M92 110l15 2 8 12-2 12',
+   'M85 125l-12 9 4 11-14 14',
+   'M77 145l14 5 9-7 17 13 13-6'
+  ];
+  return '<div class="sx-companion sx-egg" data-sx-egg hidden role="img" aria-label="Ejderha yumurtası">'
+   +'<svg viewBox="0 0 180 220" aria-hidden="true">'
+   +'<ellipse cx="90" cy="201" rx="58" ry="9" fill="#17203066"/>'
+   +'<path d="M38 183q53-29 105 1l-11 15H49Z" fill="#7d6150" stroke="#493f42" stroke-width="2"/>'
+   +'<path d="M90 84c-22 0-44 43-44 72 0 24 17 39 44 39s44-15 44-39c0-29-22-72-44-72Z" fill="#afd8c3" stroke="#4f746e" stroke-width="2.5"/>'
+   +'<path d="M60 135q10-31 25-39m-24 75q6 12 22 14" fill="none" stroke="#deefe0" stroke-width="4" stroke-linecap="round"/>'
+   +'<path d="M117 131q19 24 8 43-12 19-40 15 22-9 28-29 5-15 4-29Z" fill="#75ac9d" opacity=".58"/>'
+   +'<circle cx="103" cy="166" r="5" fill="#7eaebb"/><circle cx="66" cy="155" r="3" fill="#8db0c5"/>'
+   +'<g fill="none" stroke="#36585b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+   +cracks.map((d,i)=>'<path data-sx-crack="'+(i+1)+'" d="'+d+'" hidden/>').join('')
+   +'</g></svg></div>';
+ }
  function companionSection(){
-  return '<div class="sx-plant" data-sx-plant><span class="sx-bloom-timer" data-sx-bloom-timer role="timer" aria-label="Ejderhaya kalan süre" hidden></span><svg viewBox="0 0 180 220" role="img" aria-label="Çalıştıkça büyüyen ortak bitkiniz"><ellipse cx="90" cy="204" rx="65" ry="9" fill="#0003"/><g class="sx-plant-growth"><path class="sx-stem" d="M90 164Q85 125 94 88T89 30"/>'
+  return '<div class="sx-plant" data-sx-plant><span class="sx-bloom-timer" data-sx-bloom-timer role="timer" aria-label="Yumurtaya kalan süre" hidden></span><svg viewBox="0 0 180 220" role="img" aria-label="Çalıştıkça büyüyen ortak bitkiniz"><ellipse cx="90" cy="204" rx="65" ry="9" fill="#0003"/><g class="sx-plant-growth"><path class="sx-stem" d="M90 164Q85 125 94 88T89 30"/>'
   +Array.from({length:6},(_,i)=>'<path class="sx-leaf" data-leaf="'+(i+1)+'" style="--leaf:'+i+'" d="'+(i%2?'M91 '+(139-i*18)+'q-45 -5 -44 -31q35 -7 44 31Z':'M91 '+(139-i*18)+'q43 -5 44 -31q-35 -7 -44 31Z')+'"/>').join('')
   +'<g class="sx-flower" transform="translate(91 40)" fill="#f4b4bb"><ellipse cy="-6" rx="4.5" ry="7"/><ellipse cy="-6" rx="4.5" ry="7" transform="rotate(72)"/><ellipse cy="-6" rx="4.5" ry="7" transform="rotate(144)"/><ellipse cy="-6" rx="4.5" ry="7" transform="rotate(216)"/><ellipse cy="-6" rx="4.5" ry="7" transform="rotate(288)"/><circle r="4" fill="#ffe194"/></g>'
   +'<path class="sx-sprout" d="M90 160q-26 -2 -28 -20q23 -7 28 20m0 0q3 -24 25 -23q0 20 -25 23"/></g><path class="sx-pot" d="M56 163h68l-9 37q-25 9 -50 0Z"/><rect class="sx-pot-rim" x="51" y="157" width="78" height="12" rx="5"/></svg></div>'
-  +companionMarkup();
+  +eggMarkup()+companionMarkup();
  }
  function markup(withCompanion){return '<section class="sx-horizon" aria-label="Odanın ortak gökyüzü">'
   +'<div class="sx-window" aria-hidden="true"><svg viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sx-sky" x2="0" y2="1"><stop stop-color="#182a3a"/><stop offset="1" stop-color="#70818a"/></linearGradient></defs><rect width="1000" height="260" fill="url(#sx-sky)"/><circle class="sx-moon" cx="815" cy="58" r="24"/><g class="sx-night-stars"><circle cx="180" cy="50" r="1.5"/><circle cx="390" cy="90" r="2"/><circle cx="560" cy="42" r="1.5"/><circle cx="710" cy="110" r="2"/><circle cx="920" cy="30" r="1.5"/></g><path class="sx-ridge-back" d="M0 210Q150 120 280 190T540 170T800 180T1000 170V260H0Z"/><path class="sx-ridge" d="M0 225Q130 185 280 220T560 213T820 220T1000 206V260H0Z"/><g class="sx-city"><path d="M30 260v-38h22v38m70 0v-56h33v56m115 0v-30h20v30m430 0v-40h23v40m145 0v-62h35v62m95 0v-28h18v28"/></g></svg><div class="sx-rain-drops" aria-hidden="true">'+Array.from({length:26},(_,i)=>'<i style="--x:'+((i*37)%101)+';--speed:'+(1.1+(i%7)*.19)+';--delay:'+(-i*.37)+';--length:'+(9+i%5*4)+'"></i>').join('')+'</div><i class="sx-window-cross"></i></div>'
@@ -93,16 +115,27 @@
   const plant=root.querySelector('[data-sx-plant]');
   if(plant){
    const {kind,stage,secondsLeft}=petStage(total,data.bloom_started_at,now);
+   const egg=root.querySelector('[data-sx-egg]');
    const dragon=root.querySelector('[data-sx-dragon]');
    const label=root.querySelector('[data-sx-companion-label]');
    const timer=root.querySelector('[data-sx-bloom-timer]');
-   plant.hidden=kind==='dragon';
+   plant.hidden=kind!=='plant'&&kind!=='bloom';
    plant.classList.toggle('sx-blooming',kind==='bloom');
    timer.hidden=kind!=='bloom';
    if(!timer.hidden)timer.textContent=countdown(secondsLeft);
+   egg.hidden=kind!=='egg';
    dragon.hidden=kind!=='dragon';
-   label.hidden=kind!=='dragon';
-   if(!label.hidden&&label.textContent!=='Minik ejderha')label.textContent='Minik ejderha';
+   label.hidden=egg.hidden&&dragon.hidden;
+   if(!label.hidden){
+     const nextLabel=kind==='egg'?'Ejderha yumurtası · 1.000 saatte açılır':'Minik ejderha';
+     if(label.textContent!==nextLabel)label.textContent=nextLabel;
+   }
+   if(!egg.hidden&&egg.dataset.stage!==String(stage)){
+     egg.dataset.stage=String(stage);
+     egg.querySelectorAll('[data-sx-crack]').forEach(crack=>{
+       crack.toggleAttribute('hidden',Number(crack.dataset.sxCrack)>stage);
+     });
+   }
    if(!plant.hidden&&plant.dataset.stage!==String(stage)){
      plant.dataset.stage=String(stage);
      plant.querySelector('.sx-stem').setAttribute('d','M90 164Q86 130 91 '+(152-stage*18));

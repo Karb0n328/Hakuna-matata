@@ -284,8 +284,19 @@ const server=createServer((req,res)=>{
     assert(fits,'flower and countdown fit without overlapping');
     await page.locator('.sx-horizon').screenshot({path:'test-results/bloom-'+width+'.png'});
     await page.evaluate(()=>{window.__state.bloomStartedAt=new Date(Date.now()-86401000).toISOString();window.dispatchEvent(new Event('online'));});
-    await page.locator('[data-sx-dragon]').waitFor();
+    const egg=page.locator('[data-sx-egg]');
+    const dragon=page.locator('[data-sx-dragon]');
+    await egg.waitFor();
     await bloomTimer.waitFor({state:'hidden'});
+    await dragon.waitFor({state:'hidden'});
+    assert.equal(await egg.locator('[data-sx-crack]:not([hidden])').count(),0);
+    await page.evaluate(()=>{window.__state.roomTotal=850*3600;window.dispatchEvent(new Event('online'));});
+    await egg.locator('[data-sx-crack="3"]:not([hidden])').waitFor();
+    assert.equal(await egg.locator('[data-sx-crack]:not([hidden])').count(),3);
+    await page.locator('.sx-horizon').screenshot({path:'test-results/egg-'+width+'.png'});
+    await page.evaluate(()=>{window.__state.roomTotal=1000*3600;window.dispatchEvent(new Event('online'));});
+    await dragon.waitFor();
+    await egg.waitFor({state:'hidden'});
     await page.locator('.sx-horizon').screenshot({path:'test-results/dragon-'+width+'.png'});
     await page.evaluate(()=>{window.__state.seconds=12;delete window.__state.roomTotal;delete window.__state.bloomStartedAt;window.dispatchEvent(new Event('online'));});
     await page.waitForFunction(()=>document.querySelector('[data-sr-user="user-1"] [data-chair-level]')?.dataset.chairLevel==='0');
@@ -643,7 +654,7 @@ const server=createServer((req,res)=>{
       window.dispatchEvent(new Event('online'));
     });
     await page.getByText('450 saat 0 dk',{exact:true}).waitFor();
-    assert.equal(await page.locator('[data-sx-plant], [data-sx-bloom-timer], [data-sx-dragon], [data-sx-companion-label]').count(),0);
+    assert.equal(await page.locator('[data-sx-plant], [data-sx-bloom-timer], [data-sx-egg], [data-sx-dragon], [data-sx-companion-label]').count(),0);
 
     // Fill both team cards without changing the screen width or the ranking.
     await page.evaluate(()=>{

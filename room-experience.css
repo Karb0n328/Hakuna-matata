@@ -62,3 +62,6 @@ body.sr-immersed .sx-room{padding-top:calc(env(safe-area-inset-top,0px) + 48px)!
 [data-sx-dragon] svg { transform-origin:50% 91%;animation:sx-dragon-breathe 5s ease-in-out infinite; }
 @keyframes sx-dragon-breathe { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)} }
 @media(max-width:480px){.sx-companion{right:3%;width:125px}}
+
+.sx-egg{width:min(38%,clamp(125px,24vw,185px))}
+@media(max-width:480px){.sx-egg{width:min(38%,125px)}.sx-horizon-caption [data-sx-companion-label]{max-width:60%;line-height:1.25}}

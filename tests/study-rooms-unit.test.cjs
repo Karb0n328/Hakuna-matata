@@ -116,7 +116,15 @@ const day=24*3600*1000;
 assert.equal(pet(400*3600-1,null,+bloom).kind,'plant');
 assert.equal(pet(400*3600,bloom.toISOString(),+bloom).secondsLeft,86400);
 assert.equal(pet(400*3600,bloom.toISOString(),+bloom+day-1).secondsLeft,1);
-assert.equal(pet(400*3600,bloom.toISOString(),+bloom+day).kind,'dragon');
+const afterBloom=+bloom+day;
+assert.equal(pet(1000*3600,bloom.toISOString(),afterBloom-1).kind,'bloom');
+assert.equal(pet(400*3600,bloom.toISOString(),afterBloom).kind,'egg');
+for(const [index,hour] of [550,700,850,950].entries()){
+  assert.equal(pet(hour*3600-1,bloom.toISOString(),afterBloom).stage,index);
+  assert.equal(pet(hour*3600,bloom.toISOString(),afterBloom).stage,index+1);
+}
+assert.equal(pet(1000*3600-1,bloom.toISOString(),afterBloom).kind,'egg');
+assert.equal(pet(1000*3600,bloom.toISOString(),afterBloom).kind,'dragon');
 assert.equal(pet(1900*3600,bloom.toISOString(),+bloom+day).stage,2);
 for(const [index,hour] of [10,20,30,40,50,65,85,110,150,220,320].entries()){
   assert.equal(util.chairLevel(hour*3600-1),index);
